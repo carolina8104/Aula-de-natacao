@@ -1,0 +1,199 @@
+/* ---------- base ---------- */
+
+:root {
+  --texto: #fff;
+  --texto-suave: rgba(255, 255, 255, .7);
+  --linha: rgba(255, 255, 255, .35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--texto);
+  font: 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
+button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* esconde o cursor quando o rato está parado durante o vídeo */
+body.parado,
+body.parado * { cursor: none !important; }
+
+
+/* ---------- vídeo ---------- */
+
+#palco {
+  position: fixed;
+  inset: 0;
+  cursor: pointer;
+}
+
+#palco video,
+#palco canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+#palco canvas { pointer-events: none; }
+
+
+/* ---------- título e barra de controlos ---------- */
+
+#titulo,
+#barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  transition: opacity .4s;
+  pointer-events: none;
+}
+
+#titulo {
+  top: 0;
+  padding: 22px 28px 40px;
+  background: linear-gradient(rgba(0, 0, 0, .45), transparent);
+  letter-spacing: .04em;
+}
+
+#titulo b { font-weight: 600; }
+#titulo span { color: var(--texto-suave); }
+
+#barra {
+  bottom: 0;
+  padding: 44px 24px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .55));
+}
+
+#barra > * { pointer-events: auto; }
+
+body.parado #titulo,
+body.parado #barra,
+body.inicio #barra { opacity: 0; }
+
+body.parado #barra > *,
+body.inicio #barra > * { pointer-events: none; }
+
+.tempo {
+  min-width: 38px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, .85);
+}
+
+/* linha do tempo: a parte já vista fica branca (--progresso é atualizado no JS) */
+#linha-tempo {
+  flex: 1;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#linha-tempo::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, #fff var(--progresso, 0%), var(--linha) var(--progresso, 0%));
+}
+
+#linha-tempo::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(to right, #fff var(--progresso, 0%), var(--linha) var(--progresso, 0%));
+}
+
+#linha-tempo::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+#linha-tempo::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+
+/* ---------- botão grande de início ---------- */
+
+#botao-inicio {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .6);
+  transition: opacity .3s, transform .2s;
+}
+
+#botao-inicio svg {
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+}
+
+#botao-inicio:hover { transform: scale(1.06); }
+#botao-inicio[disabled] { opacity: .4; cursor: wait; }
+body:not(.inicio) #botao-inicio { opacity: 0; pointer-events: none; }
+
+
+/* ---------- aviso ---------- */
+
+#aviso {
+  position: fixed;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, .75);
+  text-align: center;
+}
+
+
+/* ---------- ecrãs pequenos ---------- */
+
+@media (max-width: 600px) {
+  #barra { gap: 12px; padding: 36px 14px 14px; }
+  #titulo { padding: 16px 16px 30px; }
+}

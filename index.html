@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aula de Natação — Carolina Rodrigues</title>
+  <meta name="claude:search" content="Leitor de vídeo em ecrã inteiro para uma animação em stop motion com colagens. Cada zona com cor mostra uma textura própria, que troca com o tempo. Tem linha do tempo, pausa, som e ecrã inteiro.">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="inicio">
+
+  <!-- vídeo e camada onde são desenhadas as texturas -->
+  <div id="palco">
+    <video id="video" src="video.mp4" playsinline preload="auto"></video>
+    <canvas id="tela" aria-label="Animação Aula de Natação"></canvas>
+  </div>
+
+  <header id="titulo"><b>Aula de Natação</b> <span>· animação de Carolina Rodrigues</span></header>
+
+  <button id="botao-inicio" aria-label="Reproduzir" disabled>
+    <svg viewBox="0 0 24 24"><path d="M7 4.5v15L19.5 12z"/></svg>
+  </button>
+
+  <!-- controlos -->
+  <div id="barra">
+    <button id="reproduzir" aria-label="Reproduzir">
+      <svg viewBox="0 0 24 24"><path id="icone-reproduzir" d="M7 4.5v15L19.5 12z"/></svg>
+    </button>
+    <span class="tempo" id="tempo-atual">0:00</span>
+    <input id="linha-tempo" type="range" min="0" max="100" step="0.01" value="0" aria-label="Linha do tempo">
+    <span class="tempo" id="tempo-total">0:00</span>
+    <button id="som" aria-label="Tirar o som">
+      <svg viewBox="0 0 24 24"><path id="icone-som" d=""/></svg>
+    </button>
+    <button id="ecra-inteiro" aria-label="Ecrã inteiro">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg>
+    </button>
+  </div>
+
+  <div id="aviso" hidden></div>
+
+  <script src="js/ajustes.js"></script>
+  <script src="js/efeito.js"></script>
+  <script src="js/leitor.js"></script>
+</body>
+</html>
