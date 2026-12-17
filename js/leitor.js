@@ -91,14 +91,23 @@ function mostrarAviso(texto) {
 
 
 //Texturas 
-async function carregarPasta(pasta, quantas, ext, lista) {
-  const imagens = await Promise.all(Array.from({ length: quantas }, async (_, i) => {
-    const img = new Image();
-    img.src = `${pasta}/${i + 1}.${ext}`;
-    return img.decode().then(() => img, () => null);
-  }));
-  lista.push(...imagens.filter(Boolean));
-  return lista.length;
+//carrega 4 imagens de cada vez, por ordem aleatória; cada uma entra na lista
+//assim que chega e o efeito começa logo com a primeira
+function carregarPasta(pasta, quantas, ext, lista) {
+  const numeros = Array.from({ length: quantas }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+  return new Promise(primeira => {
+    let ativas = 0;
+    function seguinte() {
+      if (!numeros.length) { if (ativas === 0) primeira(lista.length); return; }
+      const img = new Image();
+      img.src = `${pasta}/${numeros.pop()}.${ext}`;
+      ativas++;
+      img.decode()
+        .then(() => { lista.push(img); primeira(lista.length); }, () => {})
+        .finally(() => { ativas--; seguinte(); });
+    }
+    for (let i = 0; i < 4; i++) seguinte();
+  });
 }
 
 const texturasBarra = [];
