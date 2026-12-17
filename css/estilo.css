@@ -1,9 +1,16 @@
-/* ---------- base ---------- */
+/* Fraunces */
+@font-face {
+  font-family: 'Fraunces';
+  src: url(../fontes/fraunces.ttf) format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 :root {
   --texto: #fff;
-  --texto-suave: rgba(255, 255, 255, .7);
   --linha: rgba(255, 255, 255, .35);
+  --serifa: 'Fraunces', Didot, 'Bodoni 72', serif;
+  --sem-serifa: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -13,7 +20,7 @@ html, body {
   height: 100%;
   background: #000;
   color: var(--texto);
-  font: 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 13px/1.2 var(--sem-serifa);
   overflow: hidden;
 }
 
@@ -40,13 +47,16 @@ svg {
   fill: currentColor;
 }
 
-/* esconde o cursor quando o rato está parado durante o vídeo */
+/* texturas JS */
+.textura {
+  background: #c8c8c8 center / cover no-repeat;
+}
+
 body.parado,
 body.parado * { cursor: none !important; }
 
 
-/* ---------- vídeo ---------- */
-
+/* vídeo*/
 #palco {
   position: fixed;
   inset: 0;
@@ -59,33 +69,140 @@ body.parado * { cursor: none !important; }
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: contain;  
   display: block;
+}
+@media (min-aspect-ratio: 3/2) and (max-aspect-ratio: 21/10) {
+  #palco video,
+  #palco canvas { object-fit: cover; }
 }
 
 #palco canvas { pointer-events: none; }
 
+/*capa*/
+#capa {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #111;
+  text-align: center;
+  font-family: var(--serifa);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity .5s;
+  z-index: 1;
+}
 
-/* ---------- título e barra de controlos ---------- */
+#capa h1 {
+  margin: 0;
+  font-size: min(9.9vw, 17.6vh);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
 
-#titulo,
+#capa .musica {
+  margin: .08em 0 .95em;
+  font-size: min(5.2vw, 9.25vh);
+}
+
+#capa .animacao {
+  margin: 0;
+  font-size: min(3.9vw, 6.9vh);
+  line-height: 1.15;
+}
+
+#capa .convite {
+  position: absolute;
+  bottom: 11vh;
+  margin: 0;
+  font: 12px var(--sem-serifa);
+  color: #333;
+  animation: piscar 1.6s steps(1) infinite;
+}
+
+/* acende e apaga, como as luzes de um letreiro */
+@keyframes piscar {
+  0%   { opacity: 1; }
+  65%  { opacity: 0; }
+}
+
+body:not(.inicio) #capa { opacity: 0; pointer-events: none; }
+
+
+/* triângulo */
+
+#triangulo {
+  position: fixed;
+  left: 50%;
+  top: 52%;
+  height: min(32vh, 30vw);
+  aspect-ratio: .82;
+  translate: -36% -50%;   /* põe o "centro de peso" do triângulo no meio */
+  transition: opacity .3s, scale .2s;
+  z-index: 2;
+}
+
+#triangulo .textura {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+#triangulo:hover { scale: 1.06; }
+#triangulo:focus-visible { outline: none; }
+#triangulo:focus-visible .textura { filter: brightness(1.15); }
+
+body:not(.pausado) #triangulo { opacity: 0; pointer-events: none; }
+
+
+/*barras de cima e de baixo*/
+#topo,
 #barra {
   position: fixed;
   left: 0;
   right: 0;
   transition: opacity .4s;
-  pointer-events: none;
+  z-index: 3;
 }
 
-#titulo {
+#topo {
   top: 0;
-  padding: 22px 28px 40px;
-  background: linear-gradient(rgba(0, 0, 0, .45), transparent);
-  letter-spacing: .04em;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  color: #111;
+  font-size: 12px;
 }
 
-#titulo b { font-weight: 600; }
-#titulo span { color: var(--texto-suave); }
+#topo > div {
+  display: none;
+  width: 100%;
+  padding: 0 24px;
+  align-items: center;
+  gap: 16px;
+}
+
+body.inicio #topo .topo-capa { display: flex; justify-content: space-around; }
+body:not(.inicio) #topo .topo-video { display: flex; justify-content: space-between; }
+
+#topo span,
+#topo b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#topo b {
+  font: 700 15px/1.1 var(--serifa);
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
 
 #barra {
   bottom: 0;
@@ -96,14 +213,11 @@ body.parado * { cursor: none !important; }
   background: linear-gradient(transparent, rgba(0, 0, 0, .55));
 }
 
-#barra > * { pointer-events: auto; }
+body:not(.pausado) #topo { background: none !important; }
 
-body.parado #titulo,
+body.parado #topo,
 body.parado #barra,
-body.inicio #barra { opacity: 0; }
-
-body.parado #barra > *,
-body.inicio #barra > * { pointer-events: none; }
+body.inicio #barra { opacity: 0; pointer-events: none; }
 
 .tempo {
   min-width: 38px;
@@ -112,7 +226,6 @@ body.inicio #barra > * { pointer-events: none; }
   color: rgba(255, 255, 255, .85);
 }
 
-/* linha do tempo: a parte já vista fica branca (--progresso é atualizado no JS) */
 #linha-tempo {
   flex: 1;
   height: 18px;
@@ -150,50 +263,21 @@ body.inicio #barra > * { pointer-events: none; }
   background: #fff;
 }
 
-
-/* ---------- botão grande de início ---------- */
-
-#botao-inicio {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  width: 84px;
-  height: 84px;
-  margin: -42px 0 0 -42px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, .6);
-  transition: opacity .3s, transform .2s;
-}
-
-#botao-inicio svg {
-  width: 30px;
-  height: 30px;
-  margin-left: 4px;
-}
-
-#botao-inicio:hover { transform: scale(1.06); }
-#botao-inicio[disabled] { opacity: .4; cursor: wait; }
-body:not(.inicio) #botao-inicio { opacity: 0; pointer-events: none; }
-
-
-/* ---------- aviso ---------- */
-
 #aviso {
   position: fixed;
   left: 50%;
-  top: 16px;
+  top: 56px;
   transform: translateX(-50%);
   max-width: 90vw;
   padding: 10px 16px;
   border-radius: 3px;
   background: rgba(0, 0, 0, .75);
   text-align: center;
+  z-index: 4;
 }
 
-
-/* ---------- ecrãs pequenos ---------- */
-
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   #barra { gap: 12px; padding: 36px 14px 14px; }
-  #titulo { padding: 16px 16px 30px; }
+  #topo > div { padding: 0 12px; }
+  #topo .topo-capa span:first-child { display: none; }
 }

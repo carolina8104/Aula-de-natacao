@@ -1,19 +1,22 @@
-//  Ajustes do efeito
+//Cor píxel precisa para receber textura
+const LIMIAR = 14; 
 
-// Limiar para um píxel receber textura.
-const LIMIAR = 14;
+//Zonas mais pequenas ficam original
+const MIN_ZONA = 50;
 
-// Segundos em que se vê o original 
-const ORIGINAL = 0.2;
+//Segundos clique 
+const CLIQUE_A_CADA = 0.6;
 
-// Píxeis que a textura salta em cada frame do stop motion 0 = parada
-const TREMOR = 3;
+//Saltos textura
+const TREMOR = 20;
 
-// Zonas mais pequenas do que isto ficam com o original
-const MIN_ZONA = 40;
 
-// Buracos dentro de uma zona até este tamanho são tapados 0 = nenhum
-const BURACO_MAX = 150;
+//Triângulo pausa
+//Intervalo mexe
+const TRIANGULO_PASSO = 0.3;
 
-// Nr imagens 
-const MAX_TEXTURAS = 60;
+//Intervalo muda textura
+const TRIANGULO_TEXTURA = 2;
+
+//Intervalo abanão 
+const TRIANGULO_ABANAO = 4;

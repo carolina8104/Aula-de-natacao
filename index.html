@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aula de Natação — Carolina Rodrigues</title>
-  <meta name="claude:search" content="Leitor de vídeo em ecrã inteiro para uma animação em stop motion com colagens. Cada zona com cor mostra uma textura própria, que troca com o tempo. Tem linha do tempo, pausa, som e ecrã inteiro.">
+  <meta name="claude:search" content="Leitor de vídeo em ecrã inteiro para uma animação em stop motion com colagens. De vez em quando, como se alguém clicasse, algumas zonas com cor ganham uma textura que treme a cada imagem. Tem linha do tempo, pausa, som e ecrã inteiro.">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body class="inicio">
+<body class="inicio pausado">
 
   <!-- vídeo e camada onde são desenhadas as texturas -->
   <div id="palco">
@@ -15,10 +15,30 @@
     <canvas id="tela" aria-label="Animação Aula de Natação"></canvas>
   </div>
 
-  <header id="titulo"><b>Aula de Natação</b> <span>· animação de Carolina Rodrigues</span></header>
+  <!-- barra de cima, com textura: uma versão para a capa e outra para o vídeo -->
+  <header id="topo" class="textura">
+    <div class="topo-capa">
+      <span>Projeto realizado no âmbito da unidade curricular de Narrativa Visual</span>
+      <span>MDM, FCTUC</span>
+      <span>2026/2027</span>
+    </div>
+    <div class="topo-video">
+      <b>Aula de Natação</b>
+      <span>Música de Cristina Branco e animação de Carolina Rodrigues</span>
+    </div>
+  </header>
 
-  <button id="botao-inicio" aria-label="Reproduzir" disabled>
-    <svg viewBox="0 0 24 24"><path d="M7 4.5v15L19.5 12z"/></svg>
+  <!-- capa: o que se vê antes de começar -->
+  <section id="capa">
+    <h1>Aula de Natação</h1>
+    <p class="musica">de Cristina Branco</p>
+    <p class="animacao">Animação de<br>Carolina Rodrigues</p>
+    <p class="convite">Clica para começar</p>
+  </section>
+
+  <!-- triângulo grande com texturas: começar e continuar depois de uma pausa -->
+  <button id="triangulo" aria-label="Reproduzir">
+    <span class="textura"></span>
   </button>
 
   <!-- controlos -->

@@ -1,7 +1,4 @@
-// =====================================================================
-//  Leitor de vídeo: botões, linha do tempo, teclado e arranque.
-// =====================================================================
-
+//Leitor de vídeo
 const $ = id => document.getElementById(id);
 const video = $('video');
 const corpo = document.body;
@@ -13,43 +10,34 @@ const ICONES = {
   semSom: 'M4 9h4l5-4v14l-5-4H4zm11.6.4L17.2 11l1.6-1.6 1.4 1.4-1.6 1.6 1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6-1.6-1.6z',
 };
 
-const DURACAO_FRAME = 14 / 24;   // cerca de uma frame do stop motion, em segundos
+const DURACAO_FRAME = 14 / 24; //cerca de uma frame do stop motion
 
 let aArrastar = false;
 let temporizadorParado;
 
-
-// ---------- desenho a cada imagem do vídeo ----------
-
-const temCallbackFrames = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+//desenho a cada imagem do vídeo 
+const pedirProxima = 'requestVideoFrameCallback' in HTMLVideoElement.prototype
+  ? () => video.requestVideoFrameCallback(aCadaImagem)
+  : () => requestAnimationFrame(aCadaImagem);
 
 function aCadaImagem() {
   Efeito.desenhar(video);
   atualizarTempo();
-  video.requestVideoFrameCallback(aCadaImagem);
+  pedirProxima();
 }
 
-function aCadaRefresh() {   // alternativa para browsers sem requestVideoFrameCallback
-  Efeito.desenhar(video);
-  atualizarTempo();
-  requestAnimationFrame(aCadaRefresh);
-}
-
-
-// ---------- interface ----------
-
+//Interface
 function formatarTempo(t) {
   t = Math.max(0, t || 0);
   return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 }
 
+//ligar linha do tempo a arrastar
 function atualizarTempo() {
-  const total = video.duration || 0, t = video.currentTime;
-  $('tempo-atual').textContent = formatarTempo(t);
-  if (!aArrastar) {
-    $('linha-tempo').value = t;
-    $('linha-tempo').style.setProperty('--progresso', (total ? t / total * 100 : 0) + '%');
-  }
+  const linha = $('linha-tempo');
+  if (!aArrastar) linha.value = video.currentTime;
+  $('tempo-atual').textContent = formatarTempo(+linha.value);
+  linha.style.setProperty('--progresso', linha.value / linha.max * 100 + '%');
 }
 
 function atualizarDuracao() {
@@ -61,8 +49,10 @@ function atualizarDuracao() {
 
 function atualizarBotaoReproduzir() {
   const pausado = video.paused;
+  corpo.classList.toggle('pausado', pausado);
   $('icone-reproduzir').setAttribute('d', pausado ? ICONES.reproduzir : ICONES.pausa);
   $('reproduzir').setAttribute('aria-label', pausado ? 'Reproduzir' : 'Pausa');
+  if (pausado) texturaAoCalhas($('topo'), texturasBarra);
   mostrarControlos();
 }
 
@@ -80,8 +70,7 @@ function reproduzirOuPausar() {
   }
 }
 
-// mostra os controlos e esconde-os de novo passados 2,5 s sem mexer no rato
-function mostrarControlos() {
+function mostrarControlos() { //2,5 s sem mexer no rato
   corpo.classList.remove('parado');
   clearTimeout(temporizadorParado);
   if (!video.paused) temporizadorParado = setTimeout(() => corpo.classList.add('parado'), 2500);
@@ -91,7 +80,6 @@ function irPara(t) {
   video.currentTime = Math.max(0, Math.min(video.duration || 0, t));
   corpo.classList.remove('inicio');
   atualizarTempo();
-  if (!temCallbackFrames) Efeito.desenhar(video);
 }
 
 function mostrarAviso(texto) {
@@ -102,9 +90,59 @@ function mostrarAviso(texto) {
 }
 
 
-// ---------- eventos ----------
+//Texturas 
+async function carregarPasta(pasta, quantas, ext, lista) {
+  const imagens = await Promise.all(Array.from({ length: quantas }, async (_, i) => {
+    const img = new Image();
+    img.src = `${pasta}/${i + 1}.${ext}`;
+    return img.decode().then(() => img, () => null);
+  }));
+  lista.push(...imagens.filter(Boolean));
+  return lista.length;
+}
 
-$('botao-inicio').addEventListener('click', reproduzirOuPausar);
+const texturasBarra = [];
+
+// põe uma das imagens no fundo de um elemento
+function texturaAoCalhas(el, imagens) {
+  if (!imagens.length) return;
+  let nova;
+  do nova = imagens[Math.floor(Math.random() * imagens.length)].src;
+  while (nova === el.dataset.textura && imagens.length > 1);
+  el.dataset.textura = nova;
+  el.style.backgroundImage = `url("${nova}")`;
+}
+
+//triângulo - pausa
+const triangulo = $('triangulo');
+const texTriangulo = triangulo.querySelector('.textura');
+const aoCalhas = (de, ate) => de + Math.random() * (ate - de);
+const passosPorAbanao = Math.round(TRIANGULO_ABANAO / TRIANGULO_PASSO);
+let passo = 0;
+
+//treme e as pontas mudam
+function tremerTriangulo() {
+  if (!video.paused) return;   //escondido
+  //enquanto as texturas carregam, o triângulo e a barra recebem a primeira que houver
+  if (!texTriangulo.dataset.textura) texturaAoCalhas(texTriangulo, Efeito.texturas);
+  if (!$('topo').dataset.textura) texturaAoCalhas($('topo'), texturasBarra);
+  passo++;
+  const abanao = passosPorAbanao > 0 && passo % passosPorAbanao < 3; 
+  const rodar = abanao ? (passo % 2 ? 7 : -7) : aoCalhas(-2, 2);
+  const crescer = abanao ? 1.07 : 1;
+  triangulo.style.transform =
+    `rotate(${rodar}deg) scale(${crescer}) translate(${aoCalhas(-3, 3)}px, ${aoCalhas(-3, 3)}px)`;
+
+  const p = () => aoCalhas(0, 4).toFixed(1);   // quanto cada ponta entra para dentro, em %
+  texTriangulo.style.clipPath = `polygon(${p()}% ${p()}%, ${100 - p()}% ${50 + aoCalhas(-2, 2)}%, ${p()}% ${100 - p()}%)`;
+}
+
+setInterval(tremerTriangulo, TRIANGULO_PASSO * 1000);
+setInterval(() => { if (video.paused) texturaAoCalhas(texTriangulo, Efeito.texturas); }, TRIANGULO_TEXTURA * 1000);
+
+//Eventos 
+triangulo.addEventListener('click', reproduzirOuPausar);
+$('capa').addEventListener('click', reproduzirOuPausar);
 $('reproduzir').addEventListener('click', reproduzirOuPausar);
 $('palco').addEventListener('click', reproduzirOuPausar);
 $('som').addEventListener('click', () => { video.muted = !video.muted; });
@@ -115,27 +153,24 @@ $('ecra-inteiro').addEventListener('click', () => {
 });
 if (!document.fullscreenEnabled) $('ecra-inteiro').style.display = 'none';
 
-$('linha-tempo').addEventListener('input', e => {
-  aArrastar = true;
-  const t = +e.target.value;
-  $('linha-tempo').style.setProperty('--progresso', t / (video.duration || 1) * 100 + '%');
-  $('tempo-atual').textContent = formatarTempo(t);
-  irPara(t);
-});
+$('linha-tempo').addEventListener('input', e => { aArrastar = true; irPara(+e.target.value); });
 $('linha-tempo').addEventListener('change', () => { aArrastar = false; });
 
 video.addEventListener('play', atualizarBotaoReproduzir);
 video.addEventListener('pause', atualizarBotaoReproduzir);
-video.addEventListener('ended', () => { video.currentTime = 0; atualizarBotaoReproduzir(); });
+video.addEventListener('ended', () => {   //no fim, volta à capa
+  video.currentTime = 0;
+  corpo.classList.add('inicio');
+  atualizarBotaoReproduzir();
+});
 video.addEventListener('volumechange', atualizarBotaoSom);
-video.addEventListener('loadedmetadata', atualizarDuracao);
 video.addEventListener('durationchange', atualizarDuracao);
 video.addEventListener('loadeddata', () => Efeito.desenhar(video));
-video.addEventListener('seeked', () => { if (!temCallbackFrames || video.paused) Efeito.desenhar(video); });
+video.addEventListener('seeked', () => Efeito.desenhar(video));   // em pausa não chegam imagens novas
 
 ['mousemove', 'pointerdown', 'touchstart'].forEach(e => addEventListener(e, mostrarControlos, { passive: true }));
 
-// teclado: espaço pausa, setas andam uma frame (com Shift, 5 s), M tira o som, F ecrã inteiro
+//controlos teclado
 addEventListener('keydown', e => {
   if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
   const tecla = e.key.toLowerCase();
@@ -147,28 +182,21 @@ addEventListener('keydown', e => {
   mostrarControlos();
 });
 
-
-// ---------- arranque ----------
-
+//arranque
 atualizarBotaoSom();
 if (video.readyState >= 1) atualizarDuracao();
+aCadaImagem();   //vídeo é desenhado e texturas quando estiverem carregadas
+
+carregarPasta('texturas-barra', 5, 'jpg', texturasBarra);
 
 (async () => {
-  let numTexturas = 0;
-  try { numTexturas = await Efeito.carregarTexturas(); } catch (e) { console.warn(e); }
-
-  $('botao-inicio').disabled = false;
-  if (temCallbackFrames) video.requestVideoFrameCallback(aCadaImagem);
-  else requestAnimationFrame(aCadaRefresh);
-
+  const numTexturas = await carregarPasta('texturas', 68, 'jpeg', Efeito.texturas);
   if (video.readyState < 2) await new Promise(ok => video.addEventListener('loadeddata', ok, { once: true }));
 
   const funciona = numTexturas > 0 && Efeito.podeLerVideo(video);
   Efeito.ativar(funciona);
-  if (!funciona) {
-    mostrarAviso(location.protocol === 'file:'
-      ? 'Aberta como ficheiro, a página não consegue ler o vídeo, por isso vês só o vídeo sem texturas. Abre-a online (por exemplo, no GitHub Pages).'
-      : 'Não foi possível carregar as texturas da pasta "texturas".');
+  if (!funciona && location.protocol === 'file:') {
+    mostrarAviso('Aberta como ficheiro a página não consegue ler o vídeo e fica sem texturas. Abrir online');
   }
   Efeito.desenhar(video);
 })();
